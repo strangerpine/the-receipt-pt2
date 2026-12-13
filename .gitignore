@@ -1,5 +1,7 @@
 # Installed packages and local build output
 node_modules/
+/.pnp
+.pnp.js
 dist/
 build/
 coverage/
