@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 // ─── Palette & Tokens ────────────────────────────────────────
 const T = {
@@ -293,7 +293,6 @@ const CountUp = ({ end, suffix = '', duration = 2000 }) => {
   const [ref, vis] = useReveal(0.3);
   useEffect(() => {
     if (!vis) return;
-    let start = 0;
     const startTime = Date.now();
     const tick = () => {
       const elapsed = Date.now() - startTime;
@@ -705,6 +704,56 @@ const YEARS = [
   },
 ];
 
+const JourneyYear = ({ yr, i }) => {
+  const [ref, vis] = useReveal(0.2);
+  return (
+    <div ref={ref} style={{
+      paddingLeft: 56, marginBottom: '3rem', position: 'relative',
+      opacity: vis ? 1 : 0,
+      transform: vis ? 'translateX(0)' : 'translateX(-20px)',
+      transition: `all .6s ease ${i * 0.15}s`,
+    }}>
+      {/* Dot */}
+      <div style={{
+        position: 'absolute', left: 12, top: 6,
+        width: 18, height: 18, borderRadius: '50%',
+        background: T.bg, border: `3px solid ${yr.color}`,
+      }} />
+
+      <Card>
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '1rem',
+          marginBottom: '1rem',
+        }}>
+          <span style={{
+            fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.12em',
+            textTransform: 'uppercase', color: yr.color,
+            padding: '0.25rem 0.75rem',
+            border: `1px solid ${yr.color}`,
+            borderRadius: 999,
+          }}>{yr.year}</span>
+          <h3 style={{
+            fontFamily: T.serif, fontSize: '1.25rem',
+            color: T.white, fontWeight: 600,
+          }}>{yr.title}</h3>
+        </div>
+        <ul style={{ listStyle: 'none', padding: 0 }}>
+          {yr.items.map((item, j) => (
+            <li key={j} style={{
+              padding: '0.4rem 0', fontSize: '0.92rem',
+              color: T.textDim, lineHeight: 1.7,
+              display: 'flex', gap: '0.75rem',
+            }}>
+              <span style={{ color: yr.color, flexShrink: 0 }}>→</span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </div>
+  );
+};
+
 const Journey = () => (
   <Section id="journey">
     <Heading sub="The Path" title="My Journey" />
@@ -715,55 +764,9 @@ const Journey = () => (
         background: `linear-gradient(to bottom, ${T.accent}, ${T.border})`,
       }} />
 
-      {YEARS.map((yr, i) => {
-        const [ref, vis] = useReveal(0.2);
-        return (
-          <div key={yr.year} ref={ref} style={{
-            paddingLeft: 56, marginBottom: '3rem', position: 'relative',
-            opacity: vis ? 1 : 0,
-            transform: vis ? 'translateX(0)' : 'translateX(-20px)',
-            transition: `all .6s ease ${i * 0.15}s`,
-          }}>
-            {/* Dot */}
-            <div style={{
-              position: 'absolute', left: 12, top: 6,
-              width: 18, height: 18, borderRadius: '50%',
-              background: T.bg, border: `3px solid ${yr.color}`,
-            }} />
-
-            <Card>
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: '1rem',
-                marginBottom: '1rem',
-              }}>
-                <span style={{
-                  fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.12em',
-                  textTransform: 'uppercase', color: yr.color,
-                  padding: '0.25rem 0.75rem',
-                  border: `1px solid ${yr.color}`,
-                  borderRadius: 999,
-                }}>{yr.year}</span>
-                <h3 style={{
-                  fontFamily: T.serif, fontSize: '1.25rem',
-                  color: T.white, fontWeight: 600,
-                }}>{yr.title}</h3>
-              </div>
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {yr.items.map((item, j) => (
-                  <li key={j} style={{
-                    padding: '0.4rem 0', fontSize: '0.92rem',
-                    color: T.textDim, lineHeight: 1.7,
-                    display: 'flex', gap: '0.75rem',
-                  }}>
-                    <span style={{ color: yr.color, flexShrink: 0 }}>→</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          </div>
-        );
-      })}
+      {YEARS.map((yr, i) => (
+        <JourneyYear key={yr.year} yr={yr} i={i} />
+      ))}
     </div>
   </Section>
 );
@@ -787,6 +790,36 @@ const REFLECTIONS = [
   },
 ];
 
+const Reflection = ({ r, i }) => {
+  const [ref, vis] = useReveal(0.15);
+  return (
+    <div ref={ref} style={{
+      opacity: vis ? 1 : 0,
+      transform: vis ? 'translateY(0)' : 'translateY(20px)',
+      transition: `all .6s ease ${i * 0.12}s`,
+    }}>
+      <Card style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <h3 style={{
+          fontFamily: T.serif, fontSize: '1.15rem',
+          color: T.white, marginBottom: '1rem',
+        }}>{r.title}</h3>
+        <blockquote style={{
+          borderLeft: `3px solid ${T.accent}`,
+          paddingLeft: '1rem', marginBottom: '1rem',
+          fontStyle: 'italic', color: T.accent, fontSize: '0.95rem',
+          lineHeight: 1.7,
+        }}>
+          "{r.quote}"
+        </blockquote>
+        <p style={{
+          fontSize: '0.9rem', color: T.textDim, lineHeight: 1.8,
+          flex: 1,
+        }}>{r.body}</p>
+      </Card>
+    </div>
+  );
+};
+
 const Reflections = () => (
   <Section id="reflections">
     <Heading sub="Looking Back" title="Reflections" />
@@ -796,35 +829,9 @@ const Reflections = () => (
       gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))',
       gap: '1.5rem',
     }}>
-      {REFLECTIONS.map((r, i) => {
-        const [ref, vis] = useReveal(0.15);
-        return (
-          <div key={r.title} ref={ref} style={{
-            opacity: vis ? 1 : 0,
-            transform: vis ? 'translateY(0)' : 'translateY(20px)',
-            transition: `all .6s ease ${i * 0.12}s`,
-          }}>
-            <Card style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-              <h3 style={{
-                fontFamily: T.serif, fontSize: '1.15rem',
-                color: T.white, marginBottom: '1rem',
-              }}>{r.title}</h3>
-              <blockquote style={{
-                borderLeft: `3px solid ${T.accent}`,
-                paddingLeft: '1rem', marginBottom: '1rem',
-                fontStyle: 'italic', color: T.accent, fontSize: '0.95rem',
-                lineHeight: 1.7,
-              }}>
-                "{r.quote}"
-              </blockquote>
-              <p style={{
-                fontSize: '0.9rem', color: T.textDim, lineHeight: 1.8,
-                flex: 1,
-              }}>{r.body}</p>
-            </Card>
-          </div>
-        );
-      })}
+      {REFLECTIONS.map((r, i) => (
+        <Reflection key={r.title} r={r} i={i} />
+      ))}
     </div>
   </Section>
 );
