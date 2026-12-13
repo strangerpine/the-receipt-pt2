@@ -17,3 +17,8 @@ coverage/
 .DS_Store
 /.pnp
 .pnp.js
+
+# Private configuration and machine-specific files
+.claude/settings.local.json
+*.p12
+*.pfx
