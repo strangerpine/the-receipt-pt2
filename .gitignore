@@ -1,24 +1,22 @@
 # Installed packages and local build output
 node_modules/
+/.pnp
+.pnp.js
 dist/
 build/
 coverage/
 .vercel/
 *.tsbuildinfo
 
-# Local settings, credentials and logs
+# Local settings, credentials, and machine-specific files
 .env
 .env.*
 !.env.example
 !.env.sample
+.claude/settings.local.json
 *.pem
+*.p12
+*.pfx
 *.key
 *.log
 .DS_Store
-/.pnp
-.pnp.js
-
-# Private configuration and machine-specific files
-.claude/settings.local.json
-*.p12
-*.pfx

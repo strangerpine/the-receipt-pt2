@@ -3,7 +3,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 // ─── Palette & Tokens ────────────────────────────────────────
 const T = {
   bg: '#0F0E0D',
-  surface: '#1A1918',
   card: '#232221',
   border: '#2E2D2B',
   accent: '#C8A97E',
@@ -43,10 +42,6 @@ const GlobalCSS = () => {
         from { opacity:0; }
         to   { opacity:1; }
       }
-      @keyframes slideLeft {
-        from { opacity:0; transform:translateX(-30px); }
-        to   { opacity:1; transform:translateX(0); }
-      }
       @keyframes pulse {
         0%, 100% { opacity:.4; }
         50% { opacity:1; }
@@ -63,29 +58,10 @@ const GlobalCSS = () => {
         0%, 100% { box-shadow: 0 0 20px rgba(200,169,126,0.1); }
         50% { box-shadow: 0 0 40px rgba(200,169,126,0.25); }
       }
-      @keyframes borderGlow {
-        0%, 100% { border-color: ${T.border}; }
-        50% { border-color: ${T.accent}; }
-      }
       @keyframes typeBar {
         0%, 100% { opacity: 1; }
         50% { opacity: 0; }
       }
-      @keyframes scaleIn {
-        from { opacity:0; transform:scale(0.85); }
-        to { opacity:1; transform:scale(1); }
-      }
-      @keyframes slideRight {
-        from { opacity:0; transform:translateX(30px); }
-        to { opacity:1; transform:translateX(0); }
-      }
-      @keyframes rotateIn {
-        from { opacity:0; transform:rotate(-10deg) scale(0.9); }
-        to { opacity:1; transform:rotate(0) scale(1); }
-      }
-      .card-tilt { transition: transform .3s ease, box-shadow .3s ease; }
-      .card-tilt:hover { transform: perspective(800px) rotateX(2deg) rotateY(-2deg) translateY(-6px) !important;
-        box-shadow: 0 20px 60px rgba(200,169,126,0.12) !important; }
       .scroll-top-btn:hover { background: ${T.accent} !important; color: ${T.bg} !important; transform: scale(1.1); }
       .progress-bar { transition: width .15s linear; }
     `;
@@ -294,14 +270,16 @@ const CountUp = ({ end, suffix = '', duration = 2000 }) => {
   useEffect(() => {
     if (!vis) return;
     const startTime = Date.now();
+    let raf;
     const tick = () => {
       const elapsed = Date.now() - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
       setVal(Math.round(eased * end));
-      if (progress < 1) requestAnimationFrame(tick);
+      if (progress < 1) raf = requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [vis, end, duration]);
   return <span ref={ref}>{val}{suffix}</span>;
 };
@@ -480,7 +458,10 @@ const Card = ({ children, style = {}, hover = true }) => {
 const Hero = () => {
   const [loaded, setLoaded] = useState(false);
   const [typed, typeDone] = useTypewriter('A reflective journey through inquiry, growth, and transformation in the Bachelor of Health Sciences program.', 35, 900);
-  useEffect(() => { setTimeout(() => setLoaded(true), 100); }, []);
+  useEffect(() => {
+    const id = setTimeout(() => setLoaded(true), 100);
+    return () => clearTimeout(id);
+  }, []);
 
   return (
     <section id="home" style={{
